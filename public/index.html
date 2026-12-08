@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books Catalog</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 16px;
+      color: #222;
+    }
+    h1 { margin-bottom: 4px; }
+    .sub { color: #666; margin-top: 0; }
+    ul { list-style: none; padding: 0; }
+    li {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+    .title { font-weight: bold; font-size: 1.05em; }
+    .author { color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Books Catalog</h1>
+  <p class="sub">SIT725 Task 5.1P – MVC (Route → Controller → Service)</p>
+
+  <ul id="booksDisplay"></ul>
+
+  <script>
+    const out = document.getElementById('booksDisplay');
+
+    function render(items) {
+      out.innerHTML = '';
+      if (!Array.isArray(items) || items.length === 0) {
+        out.textContent = 'No books';
+        return;
+      }
+      for (const it of items) {
+        const li = document.createElement('li');
+
+        const title = document.createElement('div');
+        title.className = 'title';
+        title.textContent = it.title;
+
+        const author = document.createElement('div');
+        author.className = 'author';
+        author.textContent = `by ${it.author}`;
+
+        li.appendChild(title);
+        li.appendChild(author);
+        out.appendChild(li);
+      }
+    }
+
+    async function loadBooks() {
+      out.textContent = 'Loading...';
+      try {
+        const res = await fetch('/api/books');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const body = await res.json(); // { statusCode, data, message }
+        render(body.data);
+      } catch (err) {
+        console.error('Error fetching books:', err);
+        out.textContent = 'Error fetching books.';
+      }
+    }
+
+    // On load, fetch("/api/books")
+    window.addEventListener('DOMContentLoaded', loadBooks);
+  </script>
+</body>
+</html>
